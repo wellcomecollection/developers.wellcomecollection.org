@@ -27,7 +27,6 @@ const config = {
       ({
         docs: {
           sidebarPath: require.resolve("./sidebars.js"),
-          remarkPlugins: [require("mdx-mermaid")],
         },
         theme: {
           customCss: require.resolve("./src/css/custom.css"),
