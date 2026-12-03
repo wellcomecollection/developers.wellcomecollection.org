@@ -44,6 +44,7 @@
     ]
   },
   "resolutions": {
-    "tinypool": "2.1.2"
+    "tinypool": "2.1.2",
+    "serialize-javascript": "^7.0.3"
   }
 }
