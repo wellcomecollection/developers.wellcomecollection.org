@@ -59,6 +59,7 @@ paths:
       description: Returns the source identifiers that share this canonical id, ordered by createdAt descending so the most recent is always first. Identifiers whose ontology type is not Work, Image or Item are omitted. The original is the row with `isAlias` false, which is last. The set can grow during a source-system migration as aliases are inherited, so responses are cached with a bounded TTL and revalidated via ETag.
       parameters:
         - $ref: '#/components/parameters/CanonicalId'
+        - $ref: '#/components/parameters/IdDatabaseParam'
       responses:
         '200':
           description: Canonical id is assigned and its original identifier is a Work, Image or Item.
@@ -94,6 +95,7 @@ paths:
         - $ref: '#/components/parameters/SourceValue'
         - $ref: '#/components/parameters/TypeParam'
         - $ref: '#/components/parameters/IncludeParam'
+        - $ref: '#/components/parameters/IdDatabaseParam'
       responses:
         '200':
           description: A mapping exists for the supplied tuple.
@@ -219,6 +221,14 @@ components:
         type: string
         enum:
           - siblings
+    IdDatabaseParam:
+      name: idDatabase
+      in: query
+      required: false
+      description: Alias of a non-default id-minter registry to read instead of production, such as a pipeline's registry ahead of its switchover. The aliases are deployment configuration, not part of the contract; an unknown alias is a 400 on the lookups. The source-system list is the same for every registry, so that route ignores it. Omit it, or leave it empty, to read production. ETags carry the alias, so a validator from one registry never matches another, and every aliased response has a bounded TTL.
+      schema:
+        type: string
+      example: folio
   headers:
     CacheControl:
       description: Bounded TTL during migration (alias set may grow); relaxed to a long TTL after source-system switchover. The bare reverse lookup is immutable and may carry a long TTL regardless.
@@ -234,7 +244,7 @@ components:
     NotModified:
       description: Resource unchanged since the supplied ETag (conditional GET).
     BadRequest:
-      description: Request failed gateway-level validation (e.g. canonicalId format, or an unsupported type enum value).
+      description: Request failed gateway-level validation (e.g. canonicalId format, an unsupported type enum value, or an unknown idDatabase alias).
       content:
         application/json:
           schema:
